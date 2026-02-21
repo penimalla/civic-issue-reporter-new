@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicPulse — Report. Track. Resolve.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --c1:#0ea5e9;--c2:#6366f1;--c3:#14b8a6;--c4:#f59e0b;--c5:#ef4444;--c6:#10b981;
+  --grad1:linear-gradient(135deg,#0ea5e9,#6366f1);
+  --bg:#f0f4ff;--surface:rgba(255,255,255,0.75);--surface2:rgba(255,255,255,0.95);
+  --border:rgba(99,102,241,0.15);--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --shadow:0 8px 32px rgba(99,102,241,0.12);--shadow-lg:0 20px 60px rgba(99,102,241,0.18);
+  --radius:18px;--radius-sm:10px;--nav-h:70px;
+}
+[data-theme="dark"] {
+  --bg:#0a0f1e;--surface:rgba(15,23,42,0.8);--surface2:rgba(15,23,42,0.97);
+  --border:rgba(99,102,241,0.25);--text:#f1f5f9;--text2:#94a3b8;--text3:#475569;
+  --shadow:0 8px 32px rgba(0,0,0,0.4);--shadow-lg:0 20px 60px rgba(0,0,0,0.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+[data-theme="light"] body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% -10%,rgba(99,102,241,0.12) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 100%,rgba(14,165,233,0.1) 0%,transparent 60%);pointer-events:none;z-index:0}
+[data-theme="dark"] body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% -10%,rgba(99,102,241,0.2) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 100%,rgba(14,165,233,0.15) 0%,transparent 60%);pointer-events:none;z-index:0}
+h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);backdrop-filter:blur(20px);background:var(--surface);border-bottom:1px solid var(--border);z-index:1000;display:flex;align-items:center;padding:0 2rem;gap:1.5rem}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;flex-shrink:0}
+.nav-links{display:flex;gap:.2rem;align-items:center;flex:1}
+.nav-link{padding:.4rem .9rem;border-radius:8px;font-size:.875rem;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:none;font-family:inherit;transition:all .2s}
+.nav-link:hover,.nav-link.active{background:var(--grad1);color:#fff;-webkit-text-fill-color:#fff}
+.nav-actions{display:flex;align-items:center;gap:.75rem;margin-left:auto}
+.btn{padding:.5rem 1.25rem;border-radius:10px;font-size:.875rem;font-weight:600;cursor:pointer;border:none;transition:all .25s;font-family:'Syne',sans-serif;position:relative;overflow:hidden;white-space:nowrap}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .2s}
+.btn:hover::after{background:rgba(255,255,255,.15)}
+.btn-primary{background:var(--grad1);color:#fff;box-shadow:0 4px 15px rgba(99,102,241,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(99,102,241,.45)}
+.btn-ghost{background:transparent;color:var(--text);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2);border-color:var(--c2)}
+.btn-sm{padding:.35rem .85rem;font-size:.8rem}
+.btn-lg{padding:.85rem 2rem;font-size:1rem;border-radius:14px}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.dark-toggle{width:38px;height:38px;border-radius:10px;background:var(--surface2);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s}
+.dark-toggle:hover{border-color:var(--c2)}
+
+/* PAGES */
+.page{display:none;padding-top:var(--nav-h);min-height:100vh;position:relative;z-index:1}
+.page.active{display:block}
+.container{max-width:1280px;margin:0 auto;padding:0 2rem}
+.section{padding:5rem 0}
+
+/* HERO */
+.hero{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;padding:4rem 0}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:50px;padding:.4rem 1rem;font-size:.8rem;font-weight:600;color:var(--c2);margin-bottom:1.5rem;backdrop-filter:blur(10px)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--c6);animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+.hero h1{font-size:clamp(2.4rem,5vw,4rem);font-weight:800;line-height:1.05;margin-bottom:1.5rem;letter-spacing:-.03em}
+.hero h1 span{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.1rem;color:var(--text2);line-height:1.7;margin-bottom:2.5rem;max-width:480px;font-weight:300}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap}
+.hero-visual{display:flex;align-items:center;justify-content:center;position:relative}
+.hero-svg-wrap{position:relative;width:100%;max-width:500px}
+.float-card{position:absolute;background:var(--surface2);backdrop-filter:blur(20px);border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;box-shadow:var(--shadow);white-space:nowrap;font-size:.82rem;font-weight:600}
+.float-card-1{top:5%;left:-8%;animation:fl1 4s ease-in-out infinite}
+.float-card-2{bottom:10%;right:-6%;animation:fl2 3.5s ease-in-out infinite}
+@keyframes fl1{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes fl2{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+.fc-icon{font-size:1.2rem;margin-bottom:.2rem}
+.fc-label{color:var(--text2);font-weight:400;font-size:.75rem}
+.fc-val{color:var(--c2);font-size:1rem;font-weight:700}
+
+/* SECTION HEADER */
+.section-header{text-align:center;margin-bottom:3.5rem}
+.section-tag{display:inline-block;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(14,165,233,.12));color:var(--c2);border:1px solid rgba(99,102,241,.2);border-radius:50px;padding:.3rem 1rem;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+.section-header h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;letter-spacing:-.03em;margin-bottom:1rem}
+.section-header p{font-size:1rem;color:var(--text2);max-width:540px;margin:0 auto;line-height:1.7}
+
+/* GLASS CARD */
+.glass-card{background:var(--surface);backdrop-filter:blur(20px);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .3s,box-shadow .3s}
+.glass-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.5rem}
+.feature-card{padding:2rem}
+.feature-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1.25rem}
+.feature-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
+.feature-card p{font-size:.9rem;color:var(--text2);line-height:1.65}
+
+/* CATEGORIES */
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:1rem}
+.cat-card{padding:1.5rem 1rem;text-align:center;cursor:pointer;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--surface);backdrop-filter:blur(12px);transition:all .3s;position:relative;overflow:hidden}
+.cat-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.cat-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.cat-card:hover::before{opacity:.06}
+.cat-icon{font-size:2rem;margin-bottom:.6rem;display:block}
+.cat-name{font-size:.8rem;font-weight:600;color:var(--text2)}
+.ca::before{background:var(--c1)} .ca:hover{border-color:var(--c1)}
+.cb::before{background:var(--c4)} .cb:hover{border-color:var(--c4)}
+.cc::before{background:var(--c1)} .cc:hover{border-color:var(--c1)}
+.cd::before{background:var(--c6)} .cd:hover{border-color:var(--c6)}
+.ce::before{background:var(--c6)} .ce:hover{border-color:var(--c6)}
+.cf::before{background:var(--c1)} .cf:hover{border-color:var(--c1)}
+.cg::before{background:var(--c4)} .cg:hover{border-color:var(--c4)}
+.ch::before{background:var(--c5)} .ch:hover{border-color:var(--c5)}
+.ci::before{background:var(--c5)} .ci:hover{border-color:var(--c5)}
+.cj::before{background:var(--c4)} .cj:hover{border-color:var(--c4)}
+.ck::before{background:var(--c3)} .ck:hover{border-color:var(--c3)}
+.cl::before{background:var(--c2)} .cl:hover{border-color:var(--c2)}
+.cm::before{background:var(--c1)} .cm:hover{border-color:var(--c1)}
+.cn::before{background:var(--c5)} .cn:hover{border-color:var(--c5)}
+.co::before{background:var(--c4)} .co:hover{border-color:var(--c4)}
+
+/* DASHBOARD STATS */
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:1.25rem;margin-bottom:2rem}
+.stat-card{padding:1.5rem;border-radius:var(--radius);position:relative;overflow:hidden;color:#fff}
+.stat-card::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.1)}
+.stat-icon{font-size:1.5rem;margin-bottom:.75rem;opacity:.9}
+.stat-num{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;line-height:1;margin-bottom:.25rem}
+.stat-lbl{font-size:.82rem;opacity:.85;font-weight:500}
+.stat-sub{font-size:.75rem;opacity:.65;margin-top:.4rem}
+.sc1{background:var(--grad1)}
+.sc2{background:linear-gradient(135deg,#f59e0b,#f97316)}
+.sc3{background:linear-gradient(135deg,#10b981,#059669)}
+.sc4{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.sc5{background:linear-gradient(135deg,#8b5cf6,#6366f1)}
+.sc6{background:linear-gradient(135deg,#14b8a6,#0ea5e9)}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.chart-wrap{padding:1.5rem}
+.chart-wrap h3{font-size:1rem;font-weight:700;margin-bottom:1.25rem}
+.chart-canvas-wrap{position:relative;height:220px}
+
+/* EMPTY STATE */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3.5rem 2rem;text-align:center;gap:.75rem}
+.empty-icon{font-size:3.5rem;opacity:.3}
+.empty-title{font-size:1.05rem;font-weight:700;color:var(--text2)}
+.empty-sub{font-size:.875rem;color:var(--text3);max-width:280px;line-height:1.6}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:2px solid var(--border)}
+th{padding:.75rem 1rem;text-align:left;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .2s}
+tbody tr:hover{background:rgba(99,102,241,.04)}
+td{padding:.9rem 1rem;font-size:.875rem}
+.badge{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .7rem;border-radius:50px;font-size:.75rem;font-weight:700}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge-active{background:rgba(99,102,241,.12);color:var(--c2)}
+.badge-resolved{background:rgba(16,185,129,.12);color:var(--c6)}
+.badge-pending{background:rgba(245,158,11,.12);color:var(--c4)}
+.badge-critical{background:rgba(239,68,68,.12);color:var(--c5)}
+.type-tag{padding:.2rem .65rem;border-radius:6px;font-size:.75rem;font-weight:600;background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(14,165,233,.1));color:var(--c2);border:1px solid rgba(99,102,241,.2)}
+.sev-low{color:#10b981;font-weight:700;font-size:.78rem}
+.sev-medium{color:#f59e0b;font-weight:700;font-size:.78rem}
+.sev-high{color:#f97316;font-weight:700;font-size:.78rem}
+.sev-critical{color:#ef4444;font-weight:700;font-size:.78rem}
+.action-btns{display:flex;gap:.4rem}
+
+/* REPORT FORM */
+.report-page{padding-top:calc(var(--nav-h) + 2rem);padding-bottom:4rem}
+.report-container{max-width:800px;margin:0 auto;padding:0 1.5rem}
+.report-header{margin-bottom:2.5rem}
+.report-header h2{font-size:2rem;font-weight:800;margin-bottom:.5rem}
+.report-header p{color:var(--text2);font-size:.95rem}
+.progress-steps{display:flex;align-items:center;margin-bottom:2.5rem}
+.step{display:flex;align-items:center;gap:.5rem;flex:1}
+.step-num{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;background:var(--surface2);color:var(--text3);transition:all .3s;flex-shrink:0}
+.step-num.active{background:var(--grad1);border-color:transparent;color:#fff}
+.step-num.done{background:var(--c6);border-color:transparent;color:#fff}
+.step-lbl{font-size:.8rem;font-weight:600;color:var(--text3)}
+.step-lbl.active{color:var(--c2)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 .5rem}
+.step-line.done{background:var(--grad1)}
+.form-group{margin-bottom:1.5rem}
+.form-label{display:block;font-size:.875rem;font-weight:600;color:var(--text2);margin-bottom:.5rem}
+.form-label span{color:var(--c5)}
+.form-input,.form-select,.form-textarea{width:100%;padding:.8rem 1rem;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;transition:all .2s;outline:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--c2);box-shadow:0 0 0 4px rgba(99,102,241,.1)}
+.form-textarea{resize:vertical;min-height:120px}
+.severity-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+.sev-opt{display:none}
+.sev-label{padding:.75rem;border-radius:var(--radius-sm);border:1.5px solid var(--border);text-align:center;cursor:pointer;transition:all .2s;font-size:.82rem;font-weight:600;display:block}
+#sev-low:checked+label{border-color:#10b981;background:rgba(16,185,129,.08);color:#10b981;border-width:2px}
+#sev-med:checked+label{border-color:#f59e0b;background:rgba(245,158,11,.08);color:#f59e0b;border-width:2px}
+#sev-high:checked+label{border-color:#f97316;background:rgba(249,115,22,.08);color:#f97316;border-width:2px}
+#sev-crit:checked+label{border-color:#ef4444;background:rgba(239,68,68,.08);color:#ef4444;border-width:2px}
+.dropzone{border:2px dashed var(--border);border-radius:var(--radius);padding:2.5rem;text-align:center;cursor:pointer;transition:all .3s}
+.dropzone:hover,.dropzone.drag-over{border-color:var(--c2);background:rgba(99,102,241,.04)}
+.dropzone-icon{font-size:2.5rem;margin-bottom:.75rem}
+.dropzone p{color:var(--text2);font-size:.9rem}
+.dropzone span{color:var(--c2);font-weight:600}
+#file-input{display:none}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.5rem;margin-top:1rem}
+.preview-img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:2px solid var(--border)}
+.char-counter{text-align:right;font-size:.78rem;color:var(--text3);margin-top:.25rem}
+.char-counter.warn{color:var(--c4)} .char-counter.over{color:var(--c5)}
+.form-step{display:none}
+.form-step.active{display:block;animation:fadeUp .3s ease}
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem}
+.info-box{background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.2);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.85rem;color:var(--text2);margin-bottom:1rem}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);z-index:9999;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex;animation:fadeUp .25s ease}
+.modal{background:var(--surface2);border:1.5px solid var(--border);border-radius:24px;padding:2.5rem;max-width:440px;width:90%;text-align:center;box-shadow:var(--shadow-lg);animation:scaleIn .3s ease}
+@keyframes scaleIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-icon{font-size:4rem;margin-bottom:1rem}
+.modal h3{font-size:1.6rem;font-weight:800;margin-bottom:.5rem}
+.modal p{color:var(--text2);margin-bottom:1.25rem}
+.ticket-num{background:var(--grad1);color:#fff;padding:.5rem 1.25rem;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;display:inline-block;margin-bottom:1.25rem}
+
+/* ADMIN */
+.admin-layout{display:flex;gap:1.5rem;padding:2rem 0 4rem}
+.admin-sidebar{width:230px;flex-shrink:0;position:sticky;top:calc(var(--nav-h)+1rem);align-self:flex-start}
+.admin-main{flex:1;min-width:0}
+.sidebar-nav{padding:1rem}
+.sidebar-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.75rem;padding:0 .5rem}
+.sidebar-link{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;border-radius:var(--radius-sm);font-size:.875rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s;margin-bottom:.25rem}
+.sidebar-link:hover{background:rgba(99,102,241,.08);color:var(--c2)}
+.sidebar-link.active{background:var(--grad1);color:#fff}
+.filter-bar{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1.5rem;padding:1rem 1.25rem}
+.filter-select{padding:.45rem .85rem;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;font-size:.85rem;outline:none;cursor:pointer}
+.search-input{flex:1;min-width:180px;padding:.45rem .85rem;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;font-size:.85rem;outline:none}
+.search-input:focus,.filter-select:focus{border-color:var(--c2)}
+.export-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1rem;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.export-btn:hover{border-color:var(--c6);color:var(--c6)}
+
+/* MY REPORTS */
+.my-reports-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem}
+.report-card{padding:1.5rem}
+.rc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem}
+.rc-id{font-size:.78rem;font-weight:600;color:var(--text3)}
+.rc-title{font-size:1rem;font-weight:700;margin-bottom:.35rem}
+.rc-cat{font-size:.82rem;color:var(--text2);margin-bottom:.5rem}
+.rc-loc{font-size:.82rem;color:var(--text3)}
+.progress-bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:.75rem}
+.progress-fill{height:100%;border-radius:99px;background:var(--grad1)}
+.rc-date{font-size:.78rem;color:var(--text3);margin-top:.5rem}
+
+/* NOTIFICATIONS */
+.notif-item{display:flex;gap:1rem;padding:1rem 1.25rem;align-items:flex-start;transition:background .2s;cursor:pointer}
+.notif-item:hover{background:rgba(99,102,241,.04)}
+.notif-item.unread{border-left:3px solid var(--c2)}
+.notif-icon-wrap{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.notif-title{font-size:.875rem;font-weight:600;margin-bottom:.2rem}
+.notif-msg{font-size:.82rem;color:var(--text2);line-height:1.5}
+.notif-time{font-size:.75rem;color:var(--text3);margin-top:.2rem}
+.notif-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--c5);color:#fff;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:2rem;right:2rem;z-index:9998;display:flex;flex-direction:column;gap:.75rem}
+.toast{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.85rem 1.25rem;box-shadow:var(--shadow-lg);font-size:.875rem;font-weight:500;min-width:280px;display:flex;align-items:center;gap:.75rem;animation:slideIn .3s ease,fadeOut .3s ease 3s forwards}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0;transform:translateX(100%)}}
+
+/* FAB */
+.fab{position:fixed;bottom:2rem;right:2rem;width:56px;height:56px;border-radius:50%;background:var(--grad1);color:#fff;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 6px 25px rgba(99,102,241,.45);display:flex;align-items:center;justify-content:center;transition:all .3s;z-index:500}
+.fab:hover{transform:scale(1.1) rotate(45deg);box-shadow:0 10px 35px rgba(99,102,241,.55)}
+
+/* FOOTER */
+footer{background:var(--surface2);border-top:1px solid var(--border);padding:3rem 0 1.5rem;position:relative;z-index:1}
+.footer-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:2rem;margin-bottom:2rem}
+.footer-logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:.75rem;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-tagline{font-size:.875rem;color:var(--text2);line-height:1.7}
+.footer-col h4{font-size:.875rem;font-weight:700;margin-bottom:.75rem}
+.footer-col a{display:block;font-size:.85rem;color:var(--text2);text-decoration:none;margin-bottom:.4rem;transition:color .2s;cursor:pointer}
+.footer-col a:hover{color:var(--c2)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--text3)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}.hero-visual{display:none}
+  .dash-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr}
+  .admin-layout{flex-direction:column}.admin-sidebar{width:100%;position:static}
+}
+@media(max-width:600px){
+  .nav-links{display:none}.categories-grid{grid-template-columns:repeat(3,1fr)}
+  .footer-grid{grid-template-columns:1fr}.severity-grid{grid-template-columns:1fr 1fr}
+  .step-lbl{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-logo">⚡ CivicPulse</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')">Home</button>
+    <button class="nav-link" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-link" onclick="showPage('report')">Report Issue</button>
+    <button class="nav-link" onclick="showPage('my-reports')">My Reports</button>
+    <button class="nav-link" onclick="showPage('admin')">Admin Panel</button>
+    <button class="nav-link" onclick="showPage('notifications')" style="position:relative">
+      🔔 <span id="notif-badge" class="notif-badge" style="display:none">0</span>
+    </button>
+  </div>
+  <div class="nav-actions">
+    <button class="dark-toggle" onclick="toggleDark()" id="dark-btn">🌙</button>
+    <button class="btn btn-primary btn-sm" onclick="showPage('report')">+ Report Issue</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     HOME
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero section">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="fade-in">
+          <div class="hero-badge"><span class="badge-dot"></span> Civic-Tech Platform · Ready to Use</div>
+          <h1>Report Civic Issues.<br><span>Improve Your</span><br>Community.</h1>
+          <p>A smart platform for citizens to report and track local infrastructure problems — from potholes to power outages — in real time.</p>
+          <div class="hero-ctas">
+            <button class="btn btn-primary btn-lg" onclick="showPage('report')">🚩 Report an Issue</button>
+            <button class="btn btn-ghost btn-lg" onclick="showPage('dashboard')">📊 View Dashboard</button>
+          </div>
+        </div>
+        <div class="hero-visual fade-in">
+          <div class="hero-svg-wrap">
+            <svg viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" width="100%">
+              <defs>
+                <radialGradient id="rg1" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#6366f1" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.03"/>
+                </radialGradient>
+                <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#0ea5e9"/>
+                </linearGradient>
+                <linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0ea5e9"/>
+                </linearGradient>
+              </defs>
+              <circle cx="240" cy="240" r="210" fill="url(#rg1)"/>
+              <circle cx="240" cy="240" r="170" fill="none" stroke="#6366f1" stroke-width="1" stroke-dasharray="8 4" opacity="0.22">
+                <animateTransform attributeName="transform" type="rotate" values="0 240 240;360 240 240" dur="30s" repeatCount="indefinite"/>
+              </circle>
+              <g opacity="0.1">
+                <line x1="90" y1="90" x2="390" y2="90" stroke="#6366f1" stroke-width="1"/>
+                <line x1="90" y1="150" x2="390" y2="150" stroke="#6366f1" stroke-width="1"/>
+                <line x1="90" y1="210" x2="390" y2="210" stroke="#6366f1" stroke-width="1"/>
+                <line x1="90" y1="270" x2="390" y2="270" stroke="#6366f1" stroke-width="1"/>
+                <line x1="90" y1="330" x2="390" y2="330" stroke="#6366f1" stroke-width="1"/>
+                <line x1="90" y1="390" x2="390" y2="390" stroke="#6366f1" stroke-width="1"/>
+                <line x1="90" y1="90" x2="90" y2="390" stroke="#6366f1" stroke-width="1"/>
+                <line x1="150" y1="90" x2="150" y2="390" stroke="#6366f1" stroke-width="1"/>
+                <line x1="210" y1="90" x2="210" y2="390" stroke="#6366f1" stroke-width="1"/>
+                <line x1="270" y1="90" x2="270" y2="390" stroke="#6366f1" stroke-width="1"/>
+                <line x1="330" y1="90" x2="330" y2="390" stroke="#6366f1" stroke-width="1"/>
+                <line x1="390" y1="90" x2="390" y2="390" stroke="#6366f1" stroke-width="1"/>
+              </g>
+              <g><circle cx="200" cy="185" r="30" fill="url(#lg1)" opacity="0.9"/>
+                <text x="200" y="193" text-anchor="middle" font-size="18">🛣️</text>
+                <circle cx="200" cy="185" r="30" fill="none" stroke="#6366f1" stroke-width="2" opacity="0.35">
+                  <animate attributeName="r" values="30;44;30" dur="3s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="0.35;0;0.35" dur="3s" repeatCount="indefinite"/>
+                </circle>
+              </g>
+              <g><circle cx="308" cy="258" r="27" fill="url(#lg2)" opacity="0.9"/>
+                <text x="308" y="266" text-anchor="middle" font-size="16">💡</text>
+                <circle cx="308" cy="258" r="27" fill="none" stroke="#14b8a6" stroke-width="2" opacity="0.35">
+                  <animate attributeName="r" values="27;39;27" dur="3.5s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="0.35;0;0.35" dur="3.5s" repeatCount="indefinite"/>
+                </circle>
+              </g>
+              <g><circle cx="163" cy="312" r="24" fill="#ef4444" opacity="0.85"/>
+                <text x="163" y="320" text-anchor="middle" font-size="14">🚰</text></g>
+              <g><circle cx="338" cy="153" r="22" fill="#f59e0b" opacity="0.85"/>
+                <text x="338" y="161" text-anchor="middle" font-size="13">🗑️</text></g>
+              <g><circle cx="258" cy="342" r="22" fill="#8b5cf6" opacity="0.85"/>
+                <text x="258" y="350" text-anchor="middle" font-size="13">⚡</text></g>
+              <line x1="200" y1="185" x2="308" y2="258" stroke="url(#lg1)" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.3"/>
+              <line x1="308" y1="258" x2="258" y2="342" stroke="url(#lg2)" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.3"/>
+              <line x1="163" y1="312" x2="258" y2="342" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.3"/>
+            </svg>
+            <div class="float-card float-card-1">
+              <div class="fc-icon">🚀</div>
+              <div class="fc-label">Platform Status</div>
+              <div class="fc-val">Live &amp; Ready</div>
+            </div>
+            <div class="float-card float-card-2">
+              <div class="fc-icon">🛡️</div>
+              <div class="fc-label">Response</div>
+              <div class="fc-val">Instant</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" style="padding-top:1rem">
+    <div class="container">
+      <div class="section-header fade-in">
+        <div class="section-tag">Platform Features</div>
+        <h2>Everything You Need to Fix Your City</h2>
+        <p>Powerful tools for citizens and administrators to collaborate on civic improvements.</p>
+      </div>
+      <div class="features-grid">
+        <div class="glass-card feature-card fade-in">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(14,165,233,.12))">📡</div>
+          <h3>Real-Time Issue Tracking</h3>
+          <p>Monitor every reported issue from submission to resolution with live status updates and department assignments.</p>
+        </div>
+        <div class="glass-card feature-card fade-in">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(249,115,22,.12))">🏷️</div>
+          <h3>Smart Categorization</h3>
+          <p>Classify issues into 15+ civic categories for faster routing to the right municipal department.</p>
+        </div>
+        <div class="glass-card feature-card fade-in">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(20,184,166,.12),rgba(14,165,233,.12))">📷</div>
+          <h3>Photo Upload Support</h3>
+          <p>Attach multiple photos with drag-and-drop upload. Visual evidence speeds up verification and resolution.</p>
+        </div>
+        <div class="glass-card feature-card fade-in">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(5,150,105,.12))">📊</div>
+          <h3>Data Analytics Dashboard</h3>
+          <p>Visual charts and trends help city planners allocate resources and identify recurring problem zones.</p>
+        </div>
+        <div class="glass-card feature-card fade-in">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(99,102,241,.12))">🛡️</div>
+          <h3>Admin Resolution System</h3>
+          <p>Admins can triage, assign, and close issues with comments and automated citizen notifications.</p>
+        </div>
+        <div class="glass-card feature-card fade-in">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(220,38,38,.12))">🔔</div>
+          <h3>Status Notifications</h3>
+          <p>Citizens receive instant alerts when their reported issue is reviewed, assigned, or resolved.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <div class="section-tag">Issue Categories</div>
+        <h2>What Can You Report?</h2>
+        <p>From crumbling roads to faulty streetlights — if it's civic, it belongs here.</p>
+      </div>
+      <div class="categories-grid">
+        <div class="cat-card ca fade-in" onclick="selectCat('Road Damage / Potholes')"><span class="cat-icon">🛣️</span><span class="cat-name">Road Damage / Potholes</span></div>
+        <div class="cat-card cb fade-in" onclick="selectCat('Street Light Issues')"><span class="cat-icon">💡</span><span class="cat-name">Street Light Issues</span></div>
+        <div class="cat-card cc fade-in" onclick="selectCat('Water Leakage')"><span class="cat-icon">🚰</span><span class="cat-name">Water Leakage</span></div>
+        <div class="cat-card cd fade-in" onclick="selectCat('Garbage Overflow')"><span class="cat-icon">🗑️</span><span class="cat-name">Garbage Overflow</span></div>
+        <div class="cat-card ce fade-in" onclick="selectCat('Tree Fall / Obstruction')"><span class="cat-icon">🌳</span><span class="cat-name">Tree Fall / Obstruction</span></div>
+        <div class="cat-card cf fade-in" onclick="selectCat('Drainage Problems')"><span class="cat-icon">🏚️</span><span class="cat-name">Drainage Problems</span></div>
+        <div class="cat-card cg fade-in" onclick="selectCat('Traffic Signal Issues')"><span class="cat-icon">🚦</span><span class="cat-name">Traffic Signal Issues</span></div>
+        <div class="cat-card ch fade-in" onclick="selectCat('Stray Animals')"><span class="cat-icon">🐕</span><span class="cat-name">Stray Animals</span></div>
+        <div class="cat-card ci fade-in" onclick="selectCat('Public Safety Hazards')"><span class="cat-icon">🔥</span><span class="cat-name">Public Safety Hazards</span></div>
+        <div class="cat-card cj fade-in" onclick="selectCat('Construction Violations')"><span class="cat-icon">🏗️</span><span class="cat-name">Construction Violations</span></div>
+        <div class="cat-card ck fade-in" onclick="selectCat('Broken Footpaths')"><span class="cat-icon">🧱</span><span class="cat-name">Broken Footpaths</span></div>
+        <div class="cat-card cl fade-in" onclick="selectCat('Public Transport Issues')"><span class="cat-icon">🚌</span><span class="cat-name">Public Transport Issues</span></div>
+        <div class="cat-card cm fade-in" onclick="selectCat('Flooding / Waterlogging')"><span class="cat-icon">🌊</span><span class="cat-name">Flooding / Waterlogging</span></div>
+        <div class="cat-card cn fade-in" onclick="selectCat('Fire Safety Concerns')"><span class="cat-icon">🧯</span><span class="cat-name">Fire Safety Concerns</span></div>
+        <div class="cat-card co fade-in" onclick="selectCat('Electric Line Problems')"><span class="cat-icon">⚡</span><span class="cat-name">Electric Line Problems</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">⚡ CivicPulse</div>
+          <p class="footer-tagline">A modern civic-tech platform connecting citizens with city administrations for faster, smarter, more transparent governance.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a onclick="showPage('report')">Report an Issue</a>
+          <a onclick="showPage('dashboard')">Dashboard</a>
+          <a onclick="showPage('my-reports')">My Reports</a>
+          <a onclick="showPage('admin')">Admin Panel</a>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <a onclick="selectCat('Road Damage / Potholes')">Road Damage</a>
+          <a onclick="selectCat('Water Leakage')">Water Issues</a>
+          <a onclick="selectCat('Street Light Issues')">Street Lights</a>
+          <a onclick="selectCat('Garbage Overflow')">Garbage</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a>Help Center</a><a>Privacy Policy</a><a>Terms of Service</a><a>Contact Us</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 CivicPulse. All rights reserved.</span>
+        <span>Built with ❤️ for better cities</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     DASHBOARD
+══════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="container" style="padding-top:2rem;padding-bottom:4rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:.25rem">Analytics Dashboard</h2>
+        <p style="color:var(--text2);font-size:.9rem">Real-time overview of civic issues across the city</p>
+      </div>
+      <div style="display:flex;gap:.75rem">
+        <button class="export-btn" onclick="showToast('No data to export yet.','info')">📥 Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="showPage('report')">+ New Report</button>
+      </div>
+    </div>
+
+    <!-- Stat Cards — all zero -->
+    <div class="dash-stats">
+      <div class="stat-card sc1 fade-in"><div class="stat-icon">📋</div><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total Reports</div><div class="stat-sub">Be the first to report!</div></div>
+      <div class="stat-card sc2 fade-in"><div class="stat-icon">🔄</div><div class="stat-num" id="stat-active">0</div><div class="stat-lbl">Active Issues</div><div class="stat-sub">No active issues</div></div>
+      <div class="stat-card sc3 fade-in"><div class="stat-icon">✅</div><div class="stat-num" id="stat-resolved">0</div><div class="stat-lbl">Resolved</div><div class="stat-sub">None yet</div></div>
+      <div class="stat-card sc4 fade-in"><div class="stat-icon">🚨</div><div class="stat-num" id="stat-critical">0</div><div class="stat-lbl">Critical Issues</div><div class="stat-sub">All clear</div></div>
+      <div class="stat-card sc5 fade-in"><div class="stat-icon">📅</div><div class="stat-num" id="stat-week">0</div><div class="stat-lbl">This Week</div><div class="stat-sub">No reports this week</div></div>
+      <div class="stat-card sc6 fade-in"><div class="stat-icon">📆</div><div class="stat-num" id="stat-month">0</div><div class="stat-lbl">This Month</div><div class="stat-sub">No reports this month</div></div>
+    </div>
+
+    <!-- Charts — show empty state until data exists -->
+    <div class="dash-grid">
+      <div class="glass-card chart-wrap fade-in">
+        <h3>📊 Category Distribution</h3>
+        <div class="chart-canvas-wrap" id="wrap-cat">
+          <div class="empty-state" style="height:220px"><div class="empty-icon">📊</div><div class="empty-title">No data yet</div><div class="empty-sub">Appears after issues are reported.</div></div>
+        </div>
+      </div>
+      <div class="glass-card chart-wrap fade-in">
+        <h3>📈 Weekly Trend</h3>
+        <div class="chart-canvas-wrap" id="wrap-week">
+          <div class="empty-state" style="height:220px"><div class="empty-icon">📈</div><div class="empty-title">No data yet</div><div class="empty-sub">Weekly trend will appear once reports come in.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="glass-card chart-wrap fade-in">
+        <h3>📉 Monthly Comparison</h3>
+        <div class="chart-canvas-wrap" id="wrap-month">
+          <div class="empty-state" style="height:220px"><div class="empty-icon">📉</div><div class="empty-title">No data yet</div><div class="empty-sub">Monthly chart populates after reports are submitted.</div></div>
+        </div>
+      </div>
+      <div class="glass-card chart-wrap fade-in">
+        <h3>🍩 Resolution Status</h3>
+        <div class="chart-canvas-wrap" id="wrap-donut">
+          <div class="empty-state" style="height:220px"><div class="empty-icon">🍩</div><div class="empty-title">No data yet</div><div class="empty-sub">Resolution breakdown will appear after first reports.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="glass-card fade-in" style="overflow:hidden">
+      <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem">
+        <h3 style="font-size:1rem;font-weight:700">📋 Recent Reports</h3>
+        <input class="search-input" placeholder="🔍 Search issues..." style="max-width:240px" oninput="filterTable(this.value)">
+      </div>
+      <div id="dash-table-body">
+        <div class="empty-state" style="padding:4rem 2rem">
+          <div class="empty-icon">📭</div>
+          <div class="empty-title">No reports submitted yet</div>
+          <div class="empty-sub">Civic issues reported by citizens will appear here. Be the first to report!</div>
+          <br><button class="btn btn-primary btn-sm" style="margin-top:.5rem" onclick="showPage('report')">🚩 Report First Issue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     REPORT FORM
+══════════════════════════════════ -->
+<div class="page report-page" id="page-report">
+  <div class="report-container">
+    <div class="report-header fade-in">
+      <h2>🚩 Report a Civic Issue</h2>
+      <p>Help fix your community by reporting problems in your area. We'll route it to the right department.</p>
+    </div>
+    <div class="progress-steps fade-in">
+      <div class="step"><div class="step-num active" id="snum-1">1</div><div class="step-lbl active" id="slbl-1">Issue Details</div></div>
+      <div class="step-line" id="sline-1"></div>
+      <div class="step"><div class="step-num" id="snum-2">2</div><div class="step-lbl" id="slbl-2">Location</div></div>
+      <div class="step-line" id="sline-2"></div>
+      <div class="step"><div class="step-num" id="snum-3">3</div><div class="step-lbl" id="slbl-3">Photos</div></div>
+      <div class="step-line" id="sline-3"></div>
+      <div class="step"><div class="step-num" id="snum-4">4</div><div class="step-lbl" id="slbl-4">Review</div></div>
+    </div>
+
+    <div class="glass-card" style="padding:2rem">
+
+      <!-- Step 1 -->
+      <div class="form-step active" id="form-step-1">
+        <div class="form-group">
+          <label class="form-label">Issue Title <span>*</span></label>
+          <input class="form-input" id="f-title" placeholder="e.g. Large pothole near junction causing accidents" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category <span>*</span></label>
+          <select class="form-select" id="f-cat">
+            <option value="">— Select a Category —</option>
+            <option>Road Damage / Potholes</option><option>Street Light Issues</option>
+            <option>Water Leakage</option><option>Garbage Overflow</option>
+            <option>Tree Fall / Obstruction</option><option>Drainage Problems</option>
+            <option>Traffic Signal Issues</option><option>Stray Animals</option>
+            <option>Public Safety Hazards</option><option>Construction Violations</option>
+            <option>Broken Footpaths</option><option>Public Transport Issues</option>
+            <option>Flooding / Waterlogging</option><option>Fire Safety Concerns</option>
+            <option>Electric Line Problems</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Severity <span>*</span></label>
+          <div class="severity-grid">
+            <div><input type="radio" name="sev" id="sev-low" class="sev-opt" value="Low"><label class="sev-label" for="sev-low">🟢 Low</label></div>
+            <div><input type="radio" name="sev" id="sev-med" class="sev-opt" value="Medium"><label class="sev-label" for="sev-med">🟡 Medium</label></div>
+            <div><input type="radio" name="sev" id="sev-high" class="sev-opt" value="High"><label class="sev-label" for="sev-high">🟠 High</label></div>
+            <div><input type="radio" name="sev" id="sev-crit" class="sev-opt" value="Critical"><label class="sev-label" for="sev-crit">🔴 Critical</label></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description <span>*</span></label>
+          <textarea class="form-textarea" id="f-desc" placeholder="Describe the issue in detail — how long it has been present, any incidents caused, etc." maxlength="500" oninput="updateCounter(this)"></textarea>
+          <div class="char-counter" id="char-counter">0 / 500</div>
+        </div>
+        <div class="step-nav"><span></span><button class="btn btn-primary" onclick="nextStep(2)">Next: Location →</button></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="form-step" id="form-step-2">
+        <div class="form-group">
+          <label class="form-label">Street Address <span>*</span></label>
+          <input class="form-input" id="f-addr" placeholder="e.g. MG Road, near City Mall">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Area / Locality <span>*</span></label>
+          <input class="form-input" id="f-area" placeholder="e.g. Koramangala, HSR Layout, Whitefield">
+        </div>
+        <div class="form-group">
+          <label class="form-label">City <span>*</span></label>
+          <input class="form-input" id="f-city" placeholder="e.g. Bengaluru">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Landmark <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+          <input class="form-input" id="f-landmark" placeholder="e.g. Opposite State Bank ATM">
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(1)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Next: Photos →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="form-step" id="form-step-3">
+        <div class="form-group">
+          <label class="form-label">Upload Photos <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()" ondragover="dragOver(event)" ondragleave="dragLeave()" ondrop="dropFiles(event)">
+            <input type="file" id="file-input" accept="image/*" multiple onchange="handleFiles(this.files)">
+            <div class="dropzone-icon">📸</div>
+            <p><span>Click to upload</span> or drag &amp; drop images here</p>
+            <p style="font-size:.78rem;color:var(--text3);margin-top:.35rem">PNG, JPG up to 10MB each · Max 5 files</p>
+          </div>
+          <div class="preview-grid" id="preview-grid"></div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(4)">Next: Review →</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="form-step" id="form-step-4">
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem">Review Your Report</h3>
+        <div id="review-content" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:1.5rem"></div>
+        <div class="form-group">
+          <label class="form-label">Your Name <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+          <input class="form-input" id="f-name" placeholder="Anonymous">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email <span style="color:var(--text3);font-weight:400">(for status updates)</span></label>
+          <input class="form-input" id="f-email" placeholder="you@example.com" type="email">
+        </div>
+        <div class="info-box">ℹ️ By submitting you confirm the information is accurate. A unique ticket number will be generated automatically.</div>
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+          <button class="btn btn-primary btn-lg" onclick="submitReport()">🚀 Submit Report</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MY REPORTS
+══════════════════════════════════ -->
+<div class="page" id="page-my-reports">
+  <div class="container" style="padding-top:2rem;padding-bottom:4rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:.25rem">My Reports</h2>
+        <p style="color:var(--text2);font-size:.9rem">Track and manage your submitted civic issues</p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showPage('report')">+ New Report</button>
+    </div>
+    <div class="my-reports-grid" id="my-reports-grid"></div>
+    <div id="my-reports-empty">
+      <div class="glass-card">
+        <div class="empty-state" style="padding:5rem 2rem">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No reports yet</div>
+          <div class="empty-sub">You haven't submitted any civic issues yet. Report your first problem and help improve your community!</div>
+          <br><button class="btn btn-primary" style="margin-top:.5rem" onclick="showPage('report')">🚩 Report an Issue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     ADMIN PANEL
+══════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="container">
+    <div class="admin-layout">
+      <div class="admin-sidebar">
+        <div class="glass-card sidebar-nav">
+          <div class="sidebar-title">Admin Menu</div>
+          <div class="sidebar-link active" onclick="adminSection('all',this)"><span>📋</span> All Issues</div>
+          <div class="sidebar-link" onclick="adminSection('pending',this)"><span>⏳</span> Pending</div>
+          <div class="sidebar-link" onclick="adminSection('active',this)"><span>🔄</span> Active</div>
+          <div class="sidebar-link" onclick="adminSection('resolved',this)"><span>✅</span> Resolved</div>
+          <div class="sidebar-link" onclick="adminSection('critical',this)"><span>🚨</span> Critical</div>
+          <br>
+          <div class="sidebar-title">Tools</div>
+          <div class="sidebar-link" onclick="showToast('No data to export yet.','info')"><span>📥</span> Export CSV</div>
+          <div class="sidebar-link" onclick="showPage('dashboard')"><span>📊</span> Analytics</div>
+        </div>
+      </div>
+      <div class="admin-main" style="padding-top:2rem;padding-bottom:4rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+          <h2 style="font-size:1.6rem;font-weight:800">Admin Panel</h2>
+          <span style="font-size:.85rem;color:var(--text3)">Ready</span>
+        </div>
+        <!-- Mini stats -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
+          <div class="glass-card" style="padding:1rem;text-align:center"><div style="font-size:1.4rem;font-weight:800;color:var(--c2)" id="a-total">0</div><div style="font-size:.78rem;color:var(--text3)">Total</div></div>
+          <div class="glass-card" style="padding:1rem;text-align:center"><div style="font-size:1.4rem;font-weight:800;color:var(--c4)" id="a-active">0</div><div style="font-size:.78rem;color:var(--text3)">Active</div></div>
+          <div class="glass-card" style="padding:1rem;text-align:center"><div style="font-size:1.4rem;font-weight:800;color:var(--c6)" id="a-resolved">0</div><div style="font-size:.78rem;color:var(--text3)">Resolved</div></div>
+          <div class="glass-card" style="padding:1rem;text-align:center"><div style="font-size:1.4rem;font-weight:800;color:var(--c5)" id="a-critical">0</div><div style="font-size:.78rem;color:var(--text3)">Critical</div></div>
+        </div>
+        <!-- Filter bar -->
+        <div class="glass-card filter-bar">
+          <input class="search-input" id="a-search" placeholder="🔍 Search by ID, title, location..." oninput="adminFilter()">
+          <select class="filter-select" id="a-cat" onchange="adminFilter()">
+            <option value="">All Categories</option>
+            <option>Road Damage / Potholes</option><option>Street Light Issues</option>
+            <option>Water Leakage</option><option>Garbage Overflow</option><option>Electric Line Problems</option>
+          </select>
+          <select class="filter-select" id="a-sev" onchange="adminFilter()">
+            <option value="">All Severities</option>
+            <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+          </select>
+          <select class="filter-select" id="a-status" onchange="adminFilter()">
+            <option value="">All Statuses</option>
+            <option>Active</option><option>Pending</option><option>Resolved</option><option>Critical</option>
+          </select>
+          <button class="export-btn" onclick="showToast('No data to export yet.','info')">📥 Export</button>
+        </div>
+        <!-- Table / empty -->
+        <div class="glass-card" style="overflow:hidden">
+          <div id="admin-empty" class="empty-state" style="padding:4.5rem 2rem">
+            <div class="empty-icon">🗂️</div>
+            <div class="empty-title">No issues in the system</div>
+            <div class="empty-sub">When citizens report issues, they will appear here for review and assignment.</div>
+          </div>
+          <div class="table-wrap" style="padding:0 .5rem;display:none" id="admin-table-wrap">
+            <table><thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Severity</th><th>Status</th><th>Assigned To</th><th>Actions</th></tr></thead>
+            <tbody id="admin-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     NOTIFICATIONS
+══════════════════════════════════ -->
+<div class="page" id="page-notifications">
+  <div class="container" style="padding-top:2rem;padding-bottom:4rem;max-width:720px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:.25rem">Notifications</h2>
+        <p style="color:var(--text2);font-size:.9rem">Status updates and alerts for your reports</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div class="glass-card" style="overflow:hidden">
+      <div id="notif-empty" class="empty-state" style="padding:5rem 2rem">
+        <div class="empty-icon">🔔</div>
+        <div class="empty-title">No notifications</div>
+        <div class="empty-sub">You'll receive alerts here when your reported issues are reviewed, assigned, or resolved.</div>
+      </div>
+      <div id="notif-list" style="padding:.5rem;display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>Issue Reported!</h3>
+    <p>Your civic issue has been submitted successfully. Our team will review and assign it to the appropriate department.</p>
+    <div class="ticket-num" id="ticket-num">Ticket #CIV-0001</div>
+    <p style="font-size:.85rem;margin-bottom:1.5rem">You'll receive notifications when the status changes.</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="afterSubmit('my-reports')">View My Reports</button>
+      <button class="btn btn-ghost" onclick="afterSubmit('report')">Report Another</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="showPage('report')" title="Report Issue">+</button>
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+/* ════════════════════════════════════
+   STATE — completely empty on load
+════════════════════════════════════ */
+let ISSUES = [];
+let MY_REPORTS = [];
+let NOTIFS = [];
+let ticketCount = 0;
+let chartInstances = {};
+
+/* ════ NAVIGATION ════ */
+function showPage(pg) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pg).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const idx = {home:0,dashboard:1,report:2,'my-reports':3,admin:4,notifications:5};
+  const links = document.querySelectorAll('.nav-link');
+  if (idx[pg] !== undefined) links[idx[pg]].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if (pg === 'dashboard')     renderDashboard();
+  if (pg === 'my-reports')    renderMyReports();
+  if (pg === 'admin')         renderAdmin(ISSUES);
+  if (pg === 'notifications') renderNotifications();
+  setTimeout(observeAll, 50);
+}
+
+/* ════ DARK MODE ════ */
+function toggleDark() {
+  const h = document.documentElement;
+  const dark = h.getAttribute('data-theme') === 'dark';
+  h.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('dark-btn').textContent = dark ? '🌙' : '☀️';
+}
+
+/* ════ DASHBOARD ════ */
+function renderDashboard() {
+  const total    = ISSUES.length;
+  const active   = ISSUES.filter(i => i.status === 'Active').length;
+  const resolved = ISSUES.filter(i => i.status === 'Resolved').length;
+  const critical = ISSUES.filter(i => i.sev === 'Critical').length;
+  const pending  = ISSUES.filter(i => i.status === 'Pending').length;
+
+  setText('stat-total', total);
+  setText('stat-active', active);
+  setText('stat-resolved', resolved);
+  setText('stat-critical', critical);
+  setText('stat-week', total);
+  setText('stat-month', total);
+
+  renderDashTable(ISSUES);
+  if (ISSUES.length > 0) renderCharts();
+  else clearCharts();
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function renderDashTable(data) {
+  const wrap = document.getElementById('dash-table-body');
+  if (!data.length) {
+    wrap.innerHTML = `<div class="empty-state" style="padding:4rem 2rem">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">No reports submitted yet</div>
+      <div class="empty-sub">Civic issues reported by citizens will appear here.</div>
+      <br><button class="btn btn-primary btn-sm" style="margin-top:.5rem" onclick="showPage('report')">🚩 Report First Issue</button>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="table-wrap" style="padding:0 .5rem"><table>
+    <thead><tr><th>ID</th><th>Issue</th><th>Category</th><th>Location</th><th>Severity</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>${data.map(i => `<tr>
+      <td><span style="font-size:.78rem;font-weight:700;color:var(--text3)">${i.id}</span></td>
+      <td style="max-width:200px;font-weight:500">${i.title}</td>
+      <td><span class="type-tag">${i.cat}</span></td>
+      <td style="font-size:.82rem;color:var(--text2)">${i.loc}</td>
+      <td><span class="sev-${i.sev.toLowerCase()}">${i.sev}</span></td>
+      <td>${sBadge(i.status)}</td>
+      <td style="font-size:.78rem;color:var(--text3)">${i.date}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="resolveFromDash('${i.id}',this)">Resolve</button></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function filterTable(q) {
+  const filtered = ISSUES.filter(i =>
+    i.title.toLowerCase().includes(q.toLowerCase()) ||
+    i.id.toLowerCase().includes(q.toLowerCase()) ||
+    i.cat.toLowerCase().includes(q.toLowerCase())
+  );
+  renderDashTable(filtered);
+}
+
+function resolveFromDash(id, btn) {
+  const issue = ISSUES.find(i => i.id === id);
+  if (issue) issue.status = 'Resolved';
+  btn.textContent = '✅ Done'; btn.disabled = true; btn.style.opacity = '.6';
+  showToast(`✅ Issue ${id} marked as resolved!`, 'success');
+  syncAdminStats();
+  addNotif('✅','rgba(16,185,129,.12)', `Issue Resolved — ${id}`, `Your report has been resolved by the department.`);
+}
+
+/* ════ CHARTS ════ */
+function clearCharts() {
+  ['wrap-cat','wrap-week','wrap-month','wrap-donut'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.querySelector('canvas')) return; // already empty state
+    if (el) el.innerHTML = `<div class="empty-state" style="height:220px"><div class="empty-icon">📊</div><div class="empty-title">No data yet</div><div class="empty-sub">Appears after issues are reported.</div></div>`;
+  });
+}
+
+function renderCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch(e){} });
+  chartInstances = {};
+  const COLORS = ['#6366f1','#f59e0b','#0ea5e9','#10b981','#14b8a6','#8b5cf6','#ef4444','#f97316','#ec4899','#22d3ee'];
+  Chart.defaults.font.family = 'DM Sans';
+
+  // Category pie
+  const catMap = {};
+  ISSUES.forEach(i => { catMap[i.cat] = (catMap[i.cat]||0)+1; });
+  const catLabels = Object.keys(catMap), catData = Object.values(catMap);
+  injectCanvas('wrap-cat','catCanvas');
+  chartInstances.cat = new Chart(document.getElementById('catCanvas').getContext('2d'), {
+    type:'pie',
+    data:{ labels:catLabels, datasets:[{ data:catData, backgroundColor:COLORS.slice(0,catLabels.length), borderWidth:0 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{padding:10,font:{size:11}} } } }
+  });
+
+  // Weekly line
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const weekData = Array(7).fill(0);
+  const tod = new Date().getDay();
+  weekData[tod===0?6:tod-1] = ISSUES.length;
+  injectCanvas('wrap-week','weekCanvas');
+  const lc = document.getElementById('weekCanvas').getContext('2d');
+  const lg = lc.createLinearGradient(0,0,0,220);
+  lg.addColorStop(0,'rgba(99,102,241,.4)'); lg.addColorStop(1,'rgba(99,102,241,0)');
+  chartInstances.week = new Chart(lc, {
+    type:'line',
+    data:{ labels:days, datasets:[{ label:'Reports', data:weekData, borderColor:'#6366f1', backgroundColor:lg, fill:true, tension:.4, borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#6366f1' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:'rgba(99,102,241,.08)'}}, y:{grid:{color:'rgba(99,102,241,.08)'},beginAtZero:true,ticks:{stepSize:1}} } }
+  });
+
+  // Monthly bar
+  const months = ['Aug','Sep','Oct','Nov','Dec','Jan','Feb'];
+  const mRep = Array(6).fill(0).concat([ISSUES.length]);
+  const mRes = Array(6).fill(0).concat([ISSUES.filter(i=>i.status==='Resolved').length]);
+  injectCanvas('wrap-month','monthCanvas');
+  chartInstances.month = new Chart(document.getElementById('monthCanvas').getContext('2d'), {
+    type:'bar',
+    data:{ labels:months, datasets:[
+      { label:'Reported', data:mRep, backgroundColor:'rgba(99,102,241,.7)', borderRadius:6, borderSkipped:false },
+      { label:'Resolved', data:mRes, backgroundColor:'rgba(20,184,166,.7)', borderRadius:6, borderSkipped:false }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, barPercentage:.65,
+      plugins:{legend:{position:'top',labels:{padding:10,font:{size:11}}}},
+      scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(99,102,241,.08)'},beginAtZero:true,ticks:{stepSize:1}} } }
+  });
+
+  // Donut
+  const res=ISSUES.filter(i=>i.status==='Resolved').length,
+        act=ISSUES.filter(i=>i.status==='Active').length,
+        pend=ISSUES.filter(i=>i.status==='Pending').length,
+        crit=ISSUES.filter(i=>i.sev==='Critical').length;
+  injectCanvas('wrap-donut','donutCanvas');
+  chartInstances.donut = new Chart(document.getElementById('donutCanvas').getContext('2d'), {
+    type:'doughnut',
+    data:{ labels:['Resolved','Active','Pending','Critical'], datasets:[{ data:[res,act,pend,crit], backgroundColor:['#10b981','#6366f1','#f59e0b','#ef4444'], borderWidth:0 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{position:'bottom',labels:{padding:10,font:{size:11}}} } }
+  });
+}
+
+function injectCanvas(wrapId, canvasId) {
+  const w = document.getElementById(wrapId);
+  w.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+  w.style.height = '220px';
+}
+
+/* ════ HELPERS ════ */
+function sBadge(s) {
+  const m = {Active:'badge-active',Resolved:'badge-resolved',Pending:'badge-pending',Critical:'badge-critical'};
+  return `<span class="badge ${m[s]||'badge-pending'}">${s}</span>`;
+}
+
+/* ════ MY REPORTS ════ */
+function renderMyReports() {
+  const grid = document.getElementById('my-reports-grid');
+  const empty = document.getElementById('my-reports-empty');
+  if (!MY_REPORTS.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  const sm = {Active:'badge-active',Resolved:'badge-resolved',Pending:'badge-pending',Critical:'badge-critical'};
+  const pm = {Pending:20,Active:50,Resolved:100,Critical:10};
+  grid.innerHTML = MY_REPORTS.map(r => `
+    <div class="glass-card report-card fade-in visible">
+      <div class="rc-header"><span class="rc-id">${r.id}</span><span class="badge ${sm[r.status]||'badge-pending'}">${r.status}</span></div>
+      <div class="rc-title">${r.title}</div>
+      <div class="rc-cat">📂 ${r.cat}</div>
+      <div class="rc-loc">📍 ${r.loc}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pm[r.status]||20}%"></div></div>
+      <div class="rc-date">Submitted: ${r.date}</div>
+    </div>
+  `).join('');
+}
+
+/* ════ ADMIN ════ */
+function renderAdmin(data) {
+  syncAdminStats();
+  const empty = document.getElementById('admin-empty');
+  const wrap  = document.getElementById('admin-table-wrap');
+  if (!data.length) { empty.style.display='flex'; wrap.style.display='none'; return; }
+  empty.style.display = 'none'; wrap.style.display = 'block';
+  document.getElementById('admin-tbody').innerHTML = data.map(i => `<tr>
+    <td><span style="font-size:.78rem;font-weight:700;color:var(--text3)">${i.id}</span></td>
+    <td style="max-width:190px;font-weight:500">${i.title}</td>
+    <td><span class="type-tag">${i.cat}</span></td>
+    <td><span class="sev-${i.sev.toLowerCase()}">${i.sev}</span></td>
+    <td>
+      <select class="filter-select" style="padding:.25rem .5rem" onchange="changeStatus('${i.id}',this.value)">
+        <option ${i.status==='Active'?'selected':''}>Active</option>
+        <option ${i.status==='Pending'?'selected':''}>Pending</option>
+        <option ${i.status==='Resolved'?'selected':''}>Resolved</option>
+        <option ${i.status==='Critical'?'selected':''}>Critical</option>
+      </select>
+    </td>
+    <td>
+      <select class="filter-select" style="padding:.25rem .5rem" onchange="showToast('Dept assigned for ${i.id}','success')">
+        <option>Unassigned</option><option>Roads Dept</option><option>Water Board</option>
+        <option>Electricity Dept</option><option>Sanitation</option><option>Traffic Dept</option>
+      </select>
+    </td>
+    <td><div class="action-btns">
+      <button class="btn btn-primary btn-sm" onclick="showToast('👁 Viewing ${i.id}','info')">View</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteIssue('${i.id}')">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function changeStatus(id, val) {
+  const i = ISSUES.find(x => x.id === id);
+  if (i) i.status = val;
+  showToast(`Status → ${val} for ${id}`, 'success');
+  syncAdminStats();
+}
+function deleteIssue(id) {
+  ISSUES = ISSUES.filter(i => i.id !== id);
+  MY_REPORTS = MY_REPORTS.filter(i => i.id !== id);
+  renderAdmin(ISSUES); syncAdminStats();
+  showToast(`🗑 Issue ${id} deleted`, 'info');
+}
+function syncAdminStats() {
+  setText('a-total',    ISSUES.length);
+  setText('a-active',   ISSUES.filter(i=>i.status==='Active').length);
+  setText('a-resolved', ISSUES.filter(i=>i.status==='Resolved').length);
+  setText('a-critical', ISSUES.filter(i=>i.sev==='Critical').length);
+}
+function adminSection(s, el) {
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const map = { pending:'Pending', active:'Active', resolved:'Resolved', critical:null };
+  let filtered = ISSUES;
+  if (s === 'critical') filtered = ISSUES.filter(i => i.sev === 'Critical');
+  else if (s !== 'all') filtered = ISSUES.filter(i => i.status === map[s]);
+  renderAdmin(filtered);
+  showToast(`Showing ${filtered.length} ${s} issue${filtered.length!==1?'s':''}`, 'info');
+}
+function adminFilter() {
+  const q      = document.getElementById('a-search').value.toLowerCase();
+  const cat    = document.getElementById('a-cat').value;
+  const sev    = document.getElementById('a-sev').value;
+  const status = document.getElementById('a-status').value;
+  const filtered = ISSUES.filter(i =>
+    (!q      || i.title.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)) &&
+    (!cat    || i.cat    === cat) &&
+    (!sev    || i.sev    === sev) &&
+    (!status || i.status === status)
+  );
+  renderAdmin(filtered);
+}
+
+/* ════ NOTIFICATIONS ════ */
+function renderNotifications() {
+  const empty = document.getElementById('notif-empty');
+  const list  = document.getElementById('notif-list');
+  if (!NOTIFS.length) { empty.style.display='flex'; list.style.display='none'; return; }
+  empty.style.display = 'none'; list.style.display = 'block';
+  list.innerHTML = NOTIFS.map(n => `
+    <div class="notif-item${n.unread?' unread':''}" id="ni-${n.id}" onclick="readNotif(${n.id})">
+      <div class="notif-icon-wrap" style="background:${n.bg}">${n.icon}</div>
+      <div><div class="notif-title">${n.title}</div><div class="notif-msg">${n.msg}</div><div class="notif-time">${n.time}</div></div>
+    </div>
+  `).join('');
+}
+function readNotif(id) {
+  const n = NOTIFS.find(x => x.id === id);
+  if (n) n.unread = false;
+  document.getElementById('ni-'+id)?.classList.remove('unread');
+  syncNotifBadge();
+}
+function markAllRead() {
+  NOTIFS.forEach(n => n.unread = false);
+  renderNotifications(); syncNotifBadge();
+  showToast('✅ All marked as read', 'success');
+}
+function addNotif(icon, bg, title, msg) {
+  NOTIFS.unshift({ id: Date.now(), unread: true, icon, bg, title, msg, time: 'Just now' });
+  syncNotifBadge();
+}
+function syncNotifBadge() {
+  const badge = document.getElementById('notif-badge');
+  const count = NOTIFS.filter(n => n.unread).length;
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+}
+
+/* ════ FORM STEPS ════ */
+function nextStep(n) {
+  if (n === 2) {
+    if (!document.getElementById('f-title').value.trim()) { showToast('⚠️ Please enter an issue title','error'); return; }
+    if (!document.getElementById('f-cat').value)          { showToast('⚠️ Please select a category','error'); return; }
+    if (!document.querySelector('input[name="sev"]:checked')) { showToast('⚠️ Please select severity','error'); return; }
+    if (!document.getElementById('f-desc').value.trim())  { showToast('⚠️ Please add a description','error'); return; }
+  }
+  if (n === 3) {
+    if (!document.getElementById('f-addr').value.trim())  { showToast('⚠️ Please enter the street address','error'); return; }
+    if (!document.getElementById('f-area').value.trim())  { showToast('⚠️ Please enter the area/locality','error'); return; }
+    if (!document.getElementById('f-city').value.trim())  { showToast('⚠️ Please enter the city','error'); return; }
+  }
+  goToStep(n);
+}
+function prevStep(n) { goToStep(n); }
+function goToStep(n) {
+  document.querySelectorAll('.form-step').forEach((el,i) => el.classList.toggle('active', i+1===n));
+  for (let i=1; i<=4; i++) {
+    const num = document.getElementById('snum-'+i);
+    const lbl = document.getElementById('slbl-'+i);
+    if (!num) continue;
+    num.className = 'step-num'+(i<n?' done':(i===n?' active':''));
+    num.textContent = i<n?'✓':i;
+    if (lbl) lbl.className = 'step-lbl'+(i===n?' active':'');
+  }
+  for (let i=1; i<=3; i++) {
+    const line = document.getElementById('sline-'+i);
+    if (line) line.className = 'step-line'+(i<n?' done':'');
+  }
+  if (n===4) buildReview();
+}
+function buildReview() {
+  const rows = [
+    ['Title',       document.getElementById('f-title').value||'—'],
+    ['Category',    document.getElementById('f-cat').value||'—'],
+    ['Severity',    document.querySelector('input[name="sev"]:checked')?.value||'—'],
+    ['Address',     document.getElementById('f-addr').value||'—'],
+    ['Area',        document.getElementById('f-area').value||'—'],
+    ['City',        document.getElementById('f-city').value||'—'],
+    ['Description', (document.getElementById('f-desc').value||'—').substring(0,120)+'…'],
+  ];
+  document.getElementById('review-content').innerHTML = rows.map(([l,v]) =>
+    `<div style="display:flex;gap:1rem;font-size:.875rem;padding:.65rem 1rem;border-bottom:1px solid var(--border)">
+      <span style="min-width:90px;color:var(--text3);font-weight:600;flex-shrink:0">${l}</span>
+      <span style="color:var(--text);font-weight:500">${v}</span>
+    </div>`
+  ).join('');
+}
+function updateCounter(el) {
+  const max = +el.getAttribute('maxlength'), len = el.value.length;
+  const c = document.getElementById('char-counter');
+  c.textContent = `${len} / ${max}`;
+  c.className = 'char-counter'+(len>=max?' over':len>max*.85?' warn':'');
+}
+
+/* ════ FILE UPLOAD ════ */
+function dragOver(e)  { e.preventDefault(); document.getElementById('dropzone').classList.add('drag-over'); }
+function dragLeave()  { document.getElementById('dropzone').classList.remove('drag-over'); }
+function dropFiles(e) { e.preventDefault(); dragLeave(); handleFiles(e.dataTransfer.files); }
+function handleFiles(files) {
+  const grid = document.getElementById('preview-grid');
+  Array.from(files).slice(0,5).forEach(file => {
+    const r = new FileReader();
+    r.onload = e => { const img = document.createElement('img'); img.src=e.target.result; img.className='preview-img'; grid.appendChild(img); };
+    r.readAsDataURL(file);
+  });
+  if (files.length) showToast(`📸 ${Math.min(files.length,5)} photo(s) added`,'success');
+}
+
+/* ════ SUBMIT ════ */
+function submitReport() {
+  const title = document.getElementById('f-title').value.trim();
+  const cat   = document.getElementById('f-cat').value;
+  const sev   = document.querySelector('input[name="sev"]:checked')?.value || 'Low';
+  const addr  = document.getElementById('f-addr').value.trim();
+  const area  = document.getElementById('f-area').value.trim();
+  const city  = document.getElementById('f-city').value.trim();
+  if (!title || !cat || !addr || !area || !city) { showToast('⚠️ Please complete all required fields','error'); return; }
+
+  ticketCount++;
+  const id = `CIV-${String(ticketCount).padStart(4,'0')}`;
+  const date = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const loc = `${addr}, ${area}, ${city}`;
+  const issue = { id, title, cat, sev, status:'Pending', date, loc };
+
+  ISSUES.unshift(issue);
+  MY_REPORTS.unshift(issue);
+  addNotif('📋','rgba(99,102,241,.12)', `Issue Submitted — ${id}`, `Your report "${title}" has been received and is under review.`);
+
+  document.getElementById('ticket-num').textContent = `Ticket #${id}`;
+  document.getElementById('success-modal').classList.add('show');
+}
+function afterSubmit(dest) {
+  document.getElementById('success-modal').classList.remove('show');
+  resetForm();
+  showPage(dest);
+}
+function resetForm() {
+  ['f-title','f-cat','f-desc','f-addr','f-area','f-city','f-landmark','f-name','f-email'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('preview-grid').innerHTML = '';
+  document.getElementById('char-counter').textContent = '0 / 500';
+  document.querySelectorAll('input[name="sev"]').forEach(r => r.checked = false);
+  goToStep(1);
+}
+
+/* ════ CATEGORY SHORTCUT ════ */
+function selectCat(cat) {
+  showPage('report');
+  setTimeout(() => {
+    const sel = document.getElementById('f-cat');
+    if (sel) sel.value = cat;
+    showToast(`📂 Category set: ${cat}`, 'success');
+  }, 300);
+}
+
+/* ════ TOAST ════ */
+function showToast(msg, type='info') {
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  const colors = {success:'var(--c6)',error:'var(--c5)',info:'var(--c2)'};
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.borderLeft = `3px solid ${colors[type]}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3600);
+}
+
+/* ════ SCROLL ANIMATIONS ════ */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+function observeAll() {
+  document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+}
+observeAll();
+</script>
+</body>
+</html>
